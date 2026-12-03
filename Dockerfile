@@ -42,4 +42,4 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 
 EXPOSE 10000
 
-CMD ["apache2-foreground"]
+CMD ["sh", "/var/www/html/docker/start.sh"]
