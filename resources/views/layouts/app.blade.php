@@ -47,7 +47,7 @@
                                 + Reservasi
                             </a>
                         @else
-                            <a href="{{ route('admin.dashboard') }}"
+                            <a href="{{ route(auth()->user()->homeRoute()) }}"
                                class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
                                 Panel Admin
                             </a>
@@ -82,7 +82,7 @@
                     <a href="{{ route('customer.dashboard') }}" class="block py-2 text-gray-700">Dashboard</a>
                     <a href="{{ route('customer.reservasi.step1') }}" class="block py-2 text-orange-600 font-semibold">+ Reservasi</a>
                 @else
-                    <a href="{{ route('admin.dashboard') }}" class="block py-2 text-indigo-600 font-semibold">Panel Admin</a>
+                    <a href="{{ route(auth()->user()->homeRoute()) }}" class="block py-2 text-indigo-600 font-semibold">Panel Admin</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

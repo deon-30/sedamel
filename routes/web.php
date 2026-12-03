@@ -33,7 +33,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 //  CUSTOMER ROUTES (role: pelanggan)
 // ═══════════════════════════════════════════════════════════════════════════
 
-Route::middleware(['auth', 'role:pelanggan,admin,staf', 'active'])
+Route::middleware(['auth', 'role:pelanggan,admin', 'active'])
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
@@ -68,7 +68,8 @@ Route::middleware(['auth', 'role:pelanggan,admin,staf', 'active'])
     });
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  ADMIN ROUTES (role: admin, staf)
+//  ADMIN PANEL ROUTES
+//  admin: everything | kasir: reservasi + pembayaran | dapur: kitchen
 // ═══════════════════════════════════════════════════════════════════════════
 
 Route::middleware(['auth', 'role:admin,staf', 'active'])
@@ -76,36 +77,38 @@ Route::middleware(['auth', 'role:admin,staf', 'active'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard
-        Route::get('/dashboard', [Admin\DashboardController::class, 'index'])
-            ->name('dashboard');
+        // Admin only: dashboard + master data
+        Route::middleware('staf:')->group(function () {
+            Route::get('/dashboard', [Admin\DashboardController::class, 'index'])
+                ->name('dashboard');
 
-        // Master Data CRUD
-        Route::resource('meja', Admin\MejaController::class)->except(['show']);
-        Route::resource('kategori', Admin\KategoriMenuController::class)->except(['show']);
-        Route::resource('menu', Admin\MenuController::class)->except(['show']);
-        Route::resource('sesi', Admin\SesiOperasionalController::class)->except(['show']);
-
-        // Manajemen Reservasi
-        Route::prefix('reservasi')->name('reservasi.')->group(function () {
-            Route::get('/',          [Admin\ReservasiController::class, 'index'])->name('index');
-            Route::get('/{reservasi}', [Admin\ReservasiController::class, 'show'])->name('show');
-            Route::patch('/{reservasi}/confirm',  [Admin\ReservasiController::class, 'confirm'])->name('confirm');
-            Route::patch('/{reservasi}/cancel',   [Admin\ReservasiController::class, 'cancel'])->name('cancel');
-            Route::patch('/{reservasi}/complete', [Admin\ReservasiController::class, 'complete'])->name('complete');
+            Route::resource('meja', Admin\MejaController::class)->except(['show']);
+            Route::resource('kategori', Admin\KategoriMenuController::class)->except(['show']);
+            Route::resource('menu', Admin\MenuController::class)->except(['show']);
+            Route::resource('sesi', Admin\SesiOperasionalController::class)->except(['show']);
         });
 
-        // Kitchen Display
-        Route::prefix('kitchen')->name('kitchen.')->group(function () {
+        // Admin + kasir: reservasi & pembayaran
+        Route::middleware('staf:kasir')->group(function () {
+            Route::prefix('reservasi')->name('reservasi.')->group(function () {
+                Route::get('/',          [Admin\ReservasiController::class, 'index'])->name('index');
+                Route::get('/{reservasi}', [Admin\ReservasiController::class, 'show'])->name('show');
+                Route::patch('/{reservasi}/confirm',  [Admin\ReservasiController::class, 'confirm'])->name('confirm');
+                Route::patch('/{reservasi}/cancel',   [Admin\ReservasiController::class, 'cancel'])->name('cancel');
+                Route::patch('/{reservasi}/complete', [Admin\ReservasiController::class, 'complete'])->name('complete');
+            });
+
+            Route::prefix('pembayaran')->name('pembayaran.')->group(function () {
+                Route::get('/',                      [Admin\PembayaranController::class, 'index'])->name('index');
+                Route::patch('/{pembayaran}/verify', [Admin\PembayaranController::class, 'verify'])->name('verify');
+                Route::patch('/{pembayaran}/reject', [Admin\PembayaranController::class, 'reject'])->name('reject');
+            });
+        });
+
+        // Admin + dapur: kitchen display
+        Route::middleware('staf:dapur')->prefix('kitchen')->name('kitchen.')->group(function () {
             Route::get('/',                       [Admin\KitchenController::class, 'index'])->name('index');
             Route::patch('/{detail}/status',      [Admin\KitchenController::class, 'updateStatus'])->name('updateStatus');
             Route::patch('/bulk-status',          [Admin\KitchenController::class, 'bulkUpdateStatus'])->name('bulkUpdateStatus');
-        });
-
-        // Pembayaran
-        Route::prefix('pembayaran')->name('pembayaran.')->group(function () {
-            Route::get('/',                      [Admin\PembayaranController::class, 'index'])->name('index');
-            Route::patch('/{pembayaran}/verify', [Admin\PembayaranController::class, 'verify'])->name('verify');
-            Route::patch('/{pembayaran}/reject', [Admin\PembayaranController::class, 'reject'])->name('reject');
         });
     });

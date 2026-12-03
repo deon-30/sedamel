@@ -25,18 +25,19 @@
             <nav class="flex-1 py-4 space-y-1">
                 @php
                     $navItems = [
-                        ['route' => 'admin.dashboard',      'icon' => '📊', 'label' => 'Dashboard'],
-                        ['route' => 'admin.reservasi.index', 'icon' => '📋', 'label' => 'Reservasi'],
-                        ['route' => 'admin.kitchen.index',   'icon' => '👨‍🍳', 'label' => 'Kitchen'],
-                        ['route' => 'admin.pembayaran.index','icon' => '💰', 'label' => 'Pembayaran'],
-                        ['route' => 'admin.meja.index',      'icon' => '🪑', 'label' => 'Meja'],
-                        ['route' => 'admin.kategori.index',  'icon' => '📂', 'label' => 'Kategori Menu'],
-                        ['route' => 'admin.menu.index',      'icon' => '🍕', 'label' => 'Menu'],
-                        ['route' => 'admin.sesi.index',      'icon' => '🕐', 'label' => 'Sesi Operasional'],
+                        ['route' => 'admin.dashboard',      'icon' => '📊', 'label' => 'Dashboard', 'section' => 'admin'],
+                        ['route' => 'admin.reservasi.index', 'icon' => '📋', 'label' => 'Reservasi', 'section' => 'kasir'],
+                        ['route' => 'admin.kitchen.index',   'icon' => '👨‍🍳', 'label' => 'Kitchen', 'section' => 'dapur'],
+                        ['route' => 'admin.pembayaran.index','icon' => '💰', 'label' => 'Pembayaran', 'section' => 'kasir'],
+                        ['route' => 'admin.meja.index',      'icon' => '🪑', 'label' => 'Meja', 'section' => 'admin'],
+                        ['route' => 'admin.kategori.index',  'icon' => '📂', 'label' => 'Kategori Menu', 'section' => 'admin'],
+                        ['route' => 'admin.menu.index',      'icon' => '🍕', 'label' => 'Menu', 'section' => 'admin'],
+                        ['route' => 'admin.sesi.index',      'icon' => '🕐', 'label' => 'Sesi Operasional', 'section' => 'admin'],
                     ];
                 @endphp
 
                 @foreach ($navItems as $item)
+                    @continue(! auth()->user()->canAccessPanel($item['section']))
                     <a href="{{ route($item['route']) }}"
                        class="flex items-center px-4 py-3 hover:bg-indigo-800 transition
                               {{ request()->routeIs($item['route'].'*') ? 'bg-indigo-800 border-r-4 border-orange-400' : '' }}">

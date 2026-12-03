@@ -33,11 +33,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Redirect berdasarkan role
-            if ($user->isAdmin() || $user->isStaf()) {
-                return redirect()->intended(route('admin.dashboard'));
-            }
-
-            return redirect()->intended(route('customer.dashboard'));
+            return redirect()->intended(route($user->homeRoute()));
         }
 
         return back()->withErrors([
