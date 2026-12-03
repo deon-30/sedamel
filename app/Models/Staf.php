@@ -17,6 +17,7 @@ class Staf extends Model
         'nip',
         'nama_staf',
         'jabatan',
+        'staf_role',
         'no_hp',
     ];
 

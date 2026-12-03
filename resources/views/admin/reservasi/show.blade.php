@@ -6,7 +6,7 @@
 <div class="space-y-6">
     {{-- Navigasi Balik & Aksi Cepat --}}
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-500 hover:text-gray-700">
+        <a href="{{ route('admin.reservasi.index') }}" class="text-sm text-gray-500 hover:text-gray-700">
             ← Kembali ke Dashboard
         </a>
 

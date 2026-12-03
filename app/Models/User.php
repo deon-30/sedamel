@@ -77,6 +77,39 @@ class User extends Authenticatable
         return $this->role === 'staf';
     }
 
+    public function stafRole(): ?string
+    {
+        return $this->isStaf() ? $this->staf?->staf_role : null;
+    }
+
+    /** Route name of the page this user lands on after login. */
+    public function homeRoute(): string
+    {
+        if ($this->isAdmin()) {
+            return 'admin.dashboard';
+        }
+
+        if ($this->isStaf()) {
+            return match ($this->stafRole()) {
+                'kasir' => 'admin.reservasi.index',
+                'dapur' => 'admin.kitchen.index',
+                default => 'home',
+            };
+        }
+
+        return 'customer.dashboard';
+    }
+
+    /** Whether the user may open an admin-panel section ('kasir', 'dapur' or 'admin'). */
+    public function canAccessPanel(string $section): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $section !== 'admin' && $this->isStaf() && $this->stafRole() === $section;
+    }
+
     public function isPelanggan(): bool
     {
         return $this->role === 'pelanggan';

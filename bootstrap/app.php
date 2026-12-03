@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // ─── Middleware Aliases ──────────────────────────────
         $middleware->alias([
             'role'   => \App\Http\Middleware\RoleMiddleware::class,
+            'staf'   => \App\Http\Middleware\EnsureStafRole::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
     })
